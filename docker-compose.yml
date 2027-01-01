@@ -1,0 +1,40 @@
+
+services:
+  mongodb:
+    image: mongo:8.0
+    container_name: campusconnect-mongodb-compose
+    volumes:
+      - campusconnect-data:/data/db
+    networks:
+      - campusconnect-network
+
+  backend:
+    build: ./backend
+    container_name: campusconnect-backend
+  
+    environment:
+      MONGO_URI: mongodb://mongodb:27017/campusconnect
+    depends_on:
+      - mongodb
+    networks:
+      - campusconnect-network
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: /api
+    container_name: campusconnect-frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+    networks:
+      - campusconnect-network
+
+volumes:
+  campusconnect-data:
+
+networks:
+  campusconnect-network:
+    driver: bridge
